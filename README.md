@@ -34,14 +34,6 @@ EmberCare replaces cluttered multi-menu portals with a **single-screen, high-con
 Auth: [Amazon Cognito]   Local Dev: [AWS SAM CLI + LocalStack]   P1 Alerts: [EventBridge + SNS]
 ```
 
-## Four-Person Team Topology
-| Member | Track | Ownership |
-| :--- | :--- | :--- |
-| **Adhitya** | `track:frontend` | AWS Amplify, Elder UI, voice capture, Yes/Cancel confirmation card, accessibility audit |
-| **Lidiya** | `track:agent-voice` | Amazon S3, Amazon Transcribe, Strands Agents WebMCP routing, error & cancellation handling |
-| **Atharv** | `track:backend` | Shared contracts, SAM CLI + LocalStack, Lambda + API Gateway, DynamoDB, CloudWatch logs |
-| **Sujal** | `track:auth-qa-demo` | Amazon Cognito onboarding, E2E QA, P1 EventBridge/SNS reminders, README & demo video |
-
 ## Local Verification & Testing
 ```bash
 # 1. Run all Python tests (Agent, Backend, and E2E Vertical Slice + Smoke Check)
