@@ -1,0 +1,78 @@
+{
+  "version": "1.0.0",
+  "tools": {
+    "apply_winter_meal": {
+      "description": "Request a warm meal delivery for an isolated older adult.",
+      "parameters": {
+        "type": "object",
+        "properties": {
+          "meal_type": {
+            "type": "string",
+            "enum": ["warm_lunch", "warm_dinner", "soup_pack"],
+            "default": "warm_lunch"
+          },
+          "delivery_date": {
+            "type": "string",
+            "description": "ISO date (YYYY-MM-DD) or relative label resolved to ISO date."
+          },
+          "delivery_time": {
+            "type": "string",
+            "default": "12:00 PM"
+          },
+          "dietary_notes": {
+            "type": "string",
+            "default": "standard"
+          }
+        },
+        "required": ["meal_type", "delivery_date", "delivery_time"]
+      }
+    },
+    "book_community_check_in": {
+      "description": "Schedule a neighborhood community center visit or welfare check-in.",
+      "parameters": {
+        "type": "object",
+        "properties": {
+          "check_in_type": {
+            "type": "string",
+            "enum": ["center_visit", "home_welfare_call", "phone_check_in"],
+            "default": "center_visit"
+          },
+          "visit_date": {
+            "type": "string",
+            "description": "ISO date (YYYY-MM-DD)."
+          },
+          "visit_time": {
+            "type": "string",
+            "default": "10:00 AM"
+          },
+          "location": {
+            "type": "string",
+            "default": "Neighborhood Winter Center"
+          }
+        },
+        "required": ["check_in_type", "visit_date", "visit_time"]
+      }
+    },
+    "check_local_welfare_notice": {
+      "description": "Retrieve active local winter welfare and cold-wave notices.",
+      "parameters": {
+        "type": "object",
+        "properties": {
+          "district": {
+            "type": "string",
+            "default": "local"
+          },
+          "notice_category": {
+            "type": "string",
+            "enum": ["all", "cold_wave", "warming_shelter", "meal_schedule"],
+            "default": "all"
+          }
+        },
+        "required": ["district", "notice_category"]
+      }
+    }
+  },
+  "confirmation_payload": {
+    "required": ["action_id", "tool_name", "parameters", "summary_prompt", "requires_confirmation", "confirmed"]
+  }
+}
