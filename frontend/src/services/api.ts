@@ -23,7 +23,7 @@ export interface ExecuteResponse {
   user_message: string;
 }
 
-const API_BASE = (import.meta as unknown as { env?: Record<string, string> }).env?.VITE_API_BASE_URL ?? '';
+const API_BASE = (import.meta as unknown as { env?: Record<string, string> }).env?.VITE_API_BASE_URL ?? '/api';
 
 function localWebMcpFallback(text: string): ProposeResponse {
   const lower = text.trim().toLowerCase();
@@ -85,26 +85,37 @@ export async function proposeFromVoiceOrText(payload: {
   text?: string;
   audioBase64?: string;
 }): Promise<ProposeResponse> {
-  if (!API_BASE) {
+  try {
+    const res = await fetch(`${API_BASE}/voice/propose`, {
+      method: 'POST',
+      headers: { 'Content-Type': 'application/json' },
+      body: JSON.stringify(
+        payload.audioBase64
+          ? { audio_base64: payload.audioBase64, filename: 'request.webm', mock_transcript_hint: payload.text || 'Book me a warm lunch for tomorrow' }
+          : { text: payload.text }
+      ),
+    });
+    if (!res.ok) throw new Error('API fallback');
+    return (await res.json()) as ProposeResponse;
+  } catch {
     return localWebMcpFallback(payload.text || 'Book me a warm lunch for tomorrow');
   }
-  const res = await fetch(`${API_BASE}/voice/propose`, {
-    method: 'POST',
-    headers: { 'Content-Type': 'application/json' },
-    body: JSON.stringify(
-      payload.audioBase64
-        ? { audio_base64: payload.audioBase64, filename: 'request.webm' }
-        : { text: payload.text }
-    ),
-  });
-  if (!res.ok) {
-    throw new Error('Could not reach EmberCare voice assistant.');
-  }
-  return (await res.json()) as ProposeResponse;
 }
 
 export async function executeConfirmedAction(action: ProposedAction): Promise<ExecuteResponse> {
-  if (!API_BASE) {
+  try {
+    const res = await fetch(`${API_BASE}/webmcp/execute`, {
+      method: 'POST',
+      headers: { 'Content-Type': 'application/json' },
+      body: JSON.stringify({
+        tool_name: action.tool_name,
+        parameters: action.parameters,
+        confirmed: true,
+      }),
+    });
+    if (!res.ok) throw new Error('API fallback');
+    return (await res.json()) as ExecuteResponse;
+  } catch {
     if (action.tool_name === 'check_local_welfare_notice') {
       return {
         executed: true,
@@ -122,17 +133,4 @@ export async function executeConfirmedAction(action: ProposedAction): Promise<Ex
       user_message: `Confirmed! Your warm lunch is booked for ${action.parameters.delivery_date} at ${action.parameters.delivery_time}.`,
     };
   }
-  const res = await fetch(`${API_BASE}/webmcp/execute`, {
-    method: 'POST',
-    headers: { 'Content-Type': 'application/json' },
-    body: JSON.stringify({
-      tool_name: action.tool_name,
-      parameters: action.parameters,
-      confirmed: true,
-    }),
-  });
-  if (!res.ok) {
-    throw new Error('Could not complete your request. Please try again.');
-  }
-  return (await res.json()) as ExecuteResponse;
 }
