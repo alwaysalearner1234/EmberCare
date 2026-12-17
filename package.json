@@ -1,0 +1,10 @@
+{
+  "name": "embercare-monorepo",
+  "private": true,
+  "type": "module",
+  "scripts": {
+    "install:frontend": "npm --prefix frontend install",
+    "build": "npm --prefix frontend run build",
+    "test": "npm --prefix frontend test"
+  }
+}
