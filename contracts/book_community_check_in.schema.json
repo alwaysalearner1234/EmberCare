@@ -1,0 +1,31 @@
+{
+  "$schema": "https://json-schema.org/draft/2020-12/schema",
+  "title": "book_community_check_in",
+  "type": "object",
+  "properties": {
+    "check_in_type": {
+      "type": "string",
+      "enum": [
+        "center_visit",
+        "home_welfare_call",
+        "phone_check_in"
+      ]
+    },
+    "visit_date": {
+      "type": "string",
+      "pattern": "^20\\d{2}-\\d{2}-\\d{2}$"
+    },
+    "visit_time": {
+      "type": "string"
+    },
+    "location": {
+      "type": "string"
+    }
+  },
+  "required": [
+    "check_in_type",
+    "visit_date",
+    "visit_time"
+  ],
+  "additionalProperties": false
+}

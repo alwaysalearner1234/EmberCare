@@ -1,0 +1,24 @@
+{
+  "$schema": "https://json-schema.org/draft/2020-12/schema",
+  "title": "check_local_welfare_notice",
+  "type": "object",
+  "properties": {
+    "district": {
+      "type": "string"
+    },
+    "notice_category": {
+      "type": "string",
+      "enum": [
+        "all",
+        "cold_wave",
+        "warming_shelter",
+        "meal_schedule"
+      ]
+    }
+  },
+  "required": [
+    "district",
+    "notice_category"
+  ],
+  "additionalProperties": false
+}

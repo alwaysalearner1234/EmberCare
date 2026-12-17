@@ -1,0 +1,168 @@
+AWSTemplateFormatVersion: '2010-09-09'
+Transform: AWS::Serverless-2016-10-31
+Description: EmberCare P0 Voice-First Winter Companion Backend (SAM + API Gateway + Lambda + DynamoDB + S3 + Cognito + P1 EventBridge/SNS)
+
+Globals:
+  Function:
+    Runtime: python3.11
+    Timeout: 15
+    MemorySize: 256
+    Environment:
+      Variables:
+        EMBERCARE_USE_LIVE_AWS: "true"
+        MEALS_TABLE: !Ref MealsTable
+        CHECKINS_TABLE: !Ref CheckInsTable
+        NOTICES_TABLE: !Ref NoticesTable
+        AUDIO_BUCKET: !Ref VoiceAudioBucket
+        REMINDER_TOPIC_ARN: !Ref WinterReminderTopic
+
+Resources:
+  EmberCareApi:
+    Type: AWS::Serverless::Api
+    Properties:
+      StageName: prod
+      Cors:
+        AllowMethods: "'GET,POST,OPTIONS'"
+        AllowHeaders: "'Content-Type,Authorization'"
+        AllowOrigin: "'*'"
+
+  VoiceAudioBucket:
+    Type: AWS::S3::Bucket
+    Properties:
+      BucketEncryption:
+        ServerSideEncryptionConfiguration:
+          - ServerSideEncryptionByDefault:
+              SSEAlgorithm: AES256
+
+  MealsTable:
+    Type: AWS::DynamoDB::Table
+    Properties:
+      BillingMode: PAY_PER_REQUEST
+      AttributeDefinitions:
+        - AttributeName: record_id
+          AttributeType: S
+      KeySchema:
+        - AttributeName: record_id
+          KeyType: HASH
+
+  CheckInsTable:
+    Type: AWS::DynamoDB::Table
+    Properties:
+      BillingMode: PAY_PER_REQUEST
+      AttributeDefinitions:
+        - AttributeName: record_id
+          AttributeType: S
+      KeySchema:
+        - AttributeName: record_id
+          KeyType: HASH
+
+  NoticesTable:
+    Type: AWS::DynamoDB::Table
+    Properties:
+      BillingMode: PAY_PER_REQUEST
+      AttributeDefinitions:
+        - AttributeName: notice_id
+          AttributeType: S
+      KeySchema:
+        - AttributeName: notice_id
+          KeyType: HASH
+
+  EmberCareUserPool:
+    Type: AWS::Cognito::UserPool
+    Properties:
+      UserPoolName: embercare-caregiver-onboarding
+      AutoVerifiedAttributes:
+        - email
+      Policies:
+        PasswordPolicy:
+          MinimumLength: 8
+          RequireLowercase: true
+          RequireNumbers: true
+
+  EmberCareUserPoolClient:
+    Type: AWS::Cognito::UserPoolClient
+    Properties:
+      ClientName: embercare-amplify-web
+      UserPoolId: !Ref EmberCareUserPool
+      ExplicitAuthFlows:
+        - ALLOW_USER_SRP_AUTH
+        - ALLOW_REFRESH_TOKEN_AUTH
+
+  MockWebMcpFunction:
+    Type: AWS::Serverless::Function
+    Properties:
+      CodeUri: ..
+      Handler: backend.src.handlers.mock_propose_handler
+      Events:
+        MockPropose:
+          Type: Api
+          Properties:
+            RestApiId: !Ref EmberCareApi
+            Path: /mock/propose
+            Method: post
+
+  VoiceProposeFunction:
+    Type: AWS::Serverless::Function
+    Properties:
+      CodeUri: ..
+      Handler: backend.src.handlers.voice_propose_handler
+      Policies:
+        - S3CrudPolicy:
+            BucketName: !Ref VoiceAudioBucket
+      Events:
+        VoicePropose:
+          Type: Api
+          Properties:
+            RestApiId: !Ref EmberCareApi
+            Path: /voice/propose
+            Method: post
+
+  WebMcpExecuteFunction:
+    Type: AWS::Serverless::Function
+    Properties:
+      CodeUri: ..
+      Handler: backend.src.handlers.webmcp_execute_handler
+      Policies:
+        - DynamoDBCrudPolicy:
+            TableName: !Ref MealsTable
+        - DynamoDBCrudPolicy:
+            TableName: !Ref CheckInsTable
+        - DynamoDBReadPolicy:
+            TableName: !Ref NoticesTable
+      Events:
+        WebMcpExecute:
+          Type: Api
+          Properties:
+            RestApiId: !Ref EmberCareApi
+            Path: /webmcp/execute
+            Method: post
+
+  WinterReminderTopic:
+    Type: AWS::SNS::Topic
+    Properties:
+      TopicName: embercare-winter-checkins
+
+  WinterReminderFunction:
+    Type: AWS::Serverless::Function
+    Properties:
+      CodeUri: ..
+      Handler: backend.src.reminder_handler.scheduled_reminder_handler
+      Policies:
+        - SNSPublishMessagePolicy:
+            TopicName: !GetAtt WinterReminderTopic.TopicName
+      Events:
+        DailyWinterCheckIn:
+          Type: Schedule
+          Properties:
+            Schedule: cron(0 3 * * ? *)
+            Description: P1 Daily 8:30 AM IST Winter Check-In Reminder
+
+Outputs:
+  ApiBaseUrl:
+    Value: !Sub "https://${EmberCareApi}.execute-api.${AWS::Region}.amazonaws.com/prod"
+  CognitoUserPoolId:
+    Value: !Ref EmberCareUserPool
+  CognitoClientId:
+    Value: !Ref EmberCareUserPoolClient
+  AudioBucketName:
+    Value: !Ref VoiceAudioBucket

@@ -1,0 +1,17 @@
+# Dependencies & builds
+node_modules/
+dist/
+.aws-sam/
+__pycache__/
+*.py[cod]
+.pytest_cache/
+
+# Environment & secrets
+.env
+.env.*
+!.env.example
+*.pem
+*.key
+
+# OS
+.DS_Store

@@ -1,0 +1,39 @@
+{
+  "$schema": "https://json-schema.org/draft/2020-12/schema",
+  "title": "ConfirmationPayload",
+  "type": "object",
+  "properties": {
+    "action_id": {
+      "type": "string"
+    },
+    "tool_name": {
+      "type": "string",
+      "enum": [
+        "apply_winter_meal",
+        "book_community_check_in",
+        "check_local_welfare_notice"
+      ]
+    },
+    "parameters": {
+      "type": "object"
+    },
+    "summary_prompt": {
+      "type": "string"
+    },
+    "requires_confirmation": {
+      "type": "boolean",
+      "const": true
+    },
+    "confirmed": {
+      "type": "boolean"
+    }
+  },
+  "required": [
+    "action_id",
+    "tool_name",
+    "parameters",
+    "summary_prompt",
+    "requires_confirmation",
+    "confirmed"
+  ]
+}

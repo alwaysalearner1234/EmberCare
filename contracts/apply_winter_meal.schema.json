@@ -1,0 +1,31 @@
+{
+  "$schema": "https://json-schema.org/draft/2020-12/schema",
+  "title": "apply_winter_meal",
+  "type": "object",
+  "properties": {
+    "meal_type": {
+      "type": "string",
+      "enum": [
+        "warm_lunch",
+        "warm_dinner",
+        "soup_pack"
+      ]
+    },
+    "delivery_date": {
+      "type": "string",
+      "pattern": "^20\\d{2}-\\d{2}-\\d{2}$"
+    },
+    "delivery_time": {
+      "type": "string"
+    },
+    "dietary_notes": {
+      "type": "string"
+    }
+  },
+  "required": [
+    "meal_type",
+    "delivery_date",
+    "delivery_time"
+  ],
+  "additionalProperties": false
+}
