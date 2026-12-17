@@ -1,6 +1,5 @@
 # EmberCare — Voice-First Winter Digital Companion for Older Adults
 
-**Winter Hacks (December 17–20, 2026 IST)** · WeMakeDevs × AWS Builder Center
 
 EmberCare replaces cluttered multi-menu portals with a **single-screen, high-contrast, voice-first web app** powered by **WebMCP mediation** and built 100% on **AWS**.
 
